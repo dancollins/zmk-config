@@ -1,14 +1,15 @@
 /*
  * Status screen for the peripheral (right) half, drawn in portrait.
  *
- * The right half only knows its own battery and whether it is linked to the
- * left half. Adapted from ZMK's nice!view peripheral widget:
+ * Adapted from ZMK's nice!view peripheral widget:
  * zmk/app/boards/shields/nice_view/widgets/peripheral_status.c.
  *
- *   y   0-13   link to the left half: Bluetooth symbol, or X when not linked
- *   y  27-50   battery icon and percentage
- *   y  54      divider
- *   y  58-127  "SOFLE", one letter per line
+ * Laid out like the left half, and like it shows nothing while things are
+ * normal. ZMK keeps layer state on the left half only, so there is no layer
+ * glyph here.
+ *
+ *   y   1-13   crossed-out Bluetooth symbol while not linked to the left half
+ *   y 114-126  battery icon; a bolt is cut into it while charging
  *
  * SPDX-License-Identifier: MIT
  */
@@ -32,6 +33,9 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include "portrait.h"
 #include "status.h"
 
+#define Y_LINK 1
+#define Y_BATTERY 114
+
 static struct {
     uint8_t battery;
     bool charging;
@@ -48,17 +52,10 @@ static void redraw(void) {
 
     portrait_begin(&surface);
 
-    portrait_text(&surface, 0, 0, PORTRAIT_W, &lv_font_montserrat_12, OLED_LIT,
-                  LV_TEXT_ALIGN_CENTER, view.linked ? LV_SYMBOL_BLUETOOTH : LV_SYMBOL_CLOSE);
-    portrait_battery(&surface, 27, view.battery, view.charging);
-    portrait_hline(&surface, 0, 54, PORTRAIT_W, OLED_LIT);
-    /* One letter per line on a 13 px pitch (tighter than the font's own line
-     * height) so all five fit between the divider and the bottom edge. */
-    static const char *const letters[] = {"S", "O", "F", "L", "E"};
-    for (int i = 0; i < ARRAY_SIZE(letters); i++) {
-        portrait_text(&surface, 0, 58 + i * 13, PORTRAIT_W, &lv_font_montserrat_12, OLED_LIT,
-                      LV_TEXT_ALIGN_CENTER, letters[i]);
+    if (!view.linked) {
+        portrait_bt_crossed(&surface, 11, Y_LINK);
     }
+    portrait_battery(&surface, Y_BATTERY, view.battery, view.charging);
 
     portrait_commit(&surface);
 }

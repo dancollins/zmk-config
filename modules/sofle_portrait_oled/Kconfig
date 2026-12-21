@@ -29,6 +29,15 @@ config SOFLE_PORTRAIT_OLED_ROTATION_270
 
 endchoice
 
+config SOFLE_PORTRAIT_OLED_LAYER_GLYPHS
+    string "Layer glyphs, one character per layer index"
+    default " LRA"
+    help
+      Character n is the glyph for keymap layer n: a letter or digit cut out
+      of a circle. A space (or anything past the end) shows nothing. The
+      default suits the Sofle keymap: base nothing, lower L, raise R,
+      adjust A. Only the left half shows it.
+
 config SOFLE_PORTRAIT_OLED_INVERTED
     bool "Invert: lit background, dark text"
 
@@ -36,5 +45,14 @@ config SOFLE_PORTRAIT_OLED_CAPS_LOCK
     bool "Show a CAPS marker when Caps Lock is on (needs ZMK_HID_INDICATORS)"
     default y
     depends on ZMK_HID_INDICATORS
+
+config SOFLE_PORTRAIT_OLED_DEBUG_TIMING
+    bool "Show screen-update timings on the left screen (diagnostics)"
+    help
+      Prints six timings, in ms, for the previous screen update, under the
+      layer glyph: Q event to redraw, D drawing, W redraw to LVGL refresh,
+      R the whole refresh, F number of flushes, B time in the flushes (the
+      I2C transfer). Turn it on for one build with
+      -DCONFIG_SOFLE_PORTRAIT_OLED_DEBUG_TIMING=y.
 
 endif # SOFLE_PORTRAIT_OLED

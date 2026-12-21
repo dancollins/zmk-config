@@ -7,6 +7,10 @@
  * as ZMK's nice!view shield (zmk/app/boards/shields/nice_view/widgets/util.c),
  * except the source and destination are not square, so they need two buffers.
  *
+ * Shapes and bitmaps are written straight into the canvas buffer one pixel
+ * at a time, so knockouts and inverted (XOR) marks are pixel-exact. Text goes
+ * through LVGL and is rendered as soon as it is drawn.
+ *
  * SPDX-License-Identifier: MIT
  */
 
@@ -40,11 +44,19 @@
 #define OLED_DARK lv_color_white()
 #endif
 
+/* How a pixel operation treats the pixel it lands on. */
+enum portrait_px {
+    PX_LIT,
+    PX_DARK,
+    PX_XOR, /* flip it: lit becomes dark and dark becomes lit */
+};
+
 struct portrait_surface {
     lv_obj_t *draw_canvas;  /* hidden, 32 x 128 */
     lv_obj_t *shown_canvas; /* visible, 128 x 32 */
     uint8_t draw_buf[PORTRAIT_BUF_SIZE];
     uint8_t shown_buf[LANDSCAPE_BUF_SIZE];
+    uint8_t next_buf[LANDSCAPE_BUF_SIZE]; /* the new frame, compared with shown_buf */
     lv_layer_t layer;
 };
 
@@ -54,20 +66,38 @@ void portrait_init(struct portrait_surface *s, lv_obj_t *parent);
 /* Clears the portrait canvas and opens a layer to draw on: s->layer. */
 void portrait_begin(struct portrait_surface *s);
 
-/* Finishes drawing, rotates onto the visible canvas and redraws it. */
+/* Finishes drawing, rotates onto the visible canvas and redraws only the
+ * part that changed, so the panel gets as few bytes as possible. */
 void portrait_commit(struct portrait_surface *s);
 
-/* Drawing helpers. Coordinates are portrait: x 0..31, y 0..127. */
+/* Drawing helpers. Coordinates are portrait: x 0..31, y 0..127; off-screen
+ * pixels are skipped. */
+void portrait_px(struct portrait_surface *s, int32_t x, int32_t y, enum portrait_px op);
 void portrait_rect(struct portrait_surface *s, int32_t x, int32_t y, int32_t w, int32_t h,
-                   lv_color_t color);
+                   enum portrait_px op);
 void portrait_frame(struct portrait_surface *s, int32_t x, int32_t y, int32_t w, int32_t h,
-                    lv_color_t color);
-void portrait_hline(struct portrait_surface *s, int32_t x, int32_t y, int32_t w,
-                    lv_color_t color);
+                    enum portrait_px op);
+/* A 1-bit bitmap, w <= 32 wide: one uint32_t per row, bit 31 = leftmost
+ * pixel. `op` is applied to the set bits; clear bits are left alone. */
+void portrait_bitmap(struct portrait_surface *s, int32_t x, int32_t y, int32_t w, int32_t h,
+                     const uint32_t *rows, enum portrait_px op);
+
 /* Text in a box of width `w` starting at (x, y); wraps onto further lines. */
 void portrait_text(struct portrait_surface *s, int32_t x, int32_t y, int32_t w,
                    const lv_font_t *font, lv_color_t color, lv_text_align_t align,
                    const char *txt);
 
-/* A battery icon with its fill level, plus the percentage underneath. */
+/* ---- the Sofle screen's pieces ---------------------------------------- */
+
+/* Battery icon, 30 x 13 at (0, y): body with the fill level and a terminal,
+ * plus a lightning bolt cut into it while charging. */
 void portrait_battery(struct portrait_surface *s, int32_t y, uint8_t level, bool charging);
+
+/* Bluetooth symbol with a strike through it, about 9 x 13 at (x, y). */
+void portrait_bt_crossed(struct portrait_surface *s, int32_t x, int32_t y);
+
+/* The 31 x 31 layer glyph at (0, y), or nothing for a NULL glyph. */
+void portrait_glyph(struct portrait_surface *s, int32_t y, const uint32_t *glyph);
+
+/* Inverted "CAPS" bar across the full width, 11 px tall at (0, y). */
+void portrait_caps(struct portrait_surface *s, int32_t y);

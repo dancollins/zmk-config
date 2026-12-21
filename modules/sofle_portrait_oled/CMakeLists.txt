@@ -5,6 +5,7 @@
 if(CONFIG_SOFLE_PORTRAIT_OLED)
   target_sources(app PRIVATE
     src/custom_status_screen.c
+    src/glyphs.c
     src/portrait.c
   )
 
