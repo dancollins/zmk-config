@@ -1,12 +1,12 @@
 # Sofle Choc v1 case — design constraints
 
-Rows marked ❓ are still open. The master design is `case_right.sc` (SolidCraft); how it was built and why is in `PLAN.md`. The original FreeCAD build (`cad/build_case.py`) has been retired: it and its outputs are in `archive/`, which isn't in git.
+Rows marked ❓ are still open. The master design is `sofle-choc-case.sc` (SolidCraft); how it was built and why is in `PLAN.md`. The original FreeCAD build (`cad/build_case.py`) has been retired: it and its outputs are in `archive/`, which isn't in git.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `case_right.sc` | The master SolidCraft design: both halves, all parts, parameters |
+| `sofle-choc-case.sc` | The master SolidCraft design: both halves, all parts, parameters |
 | `components/` | STEP sources linked into the design (PCB, switch, keycap, encoder, knob, TRRS, battery, MCU+OLED, reset, power switch, hotswap socket), plus the switch/socket placement and occurrence maps |
 | `scripts/export_both.json` | Re-exports every printable part, both halves, into `out/` |
 | `scripts/steel_dxf.py` | Turns the steel plate's face DXF into the layered shop DXF |

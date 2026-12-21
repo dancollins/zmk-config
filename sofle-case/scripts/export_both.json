@@ -417,7 +417,7 @@
   {
    "command": "save",
    "params": {
-    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/case_right.sc"
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/sofle-choc-case.sc"
    }
   }
  ]

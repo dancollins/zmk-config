@@ -2,7 +2,7 @@
 
 This redoes the case from `cad/build_case.py` (FreeCAD) interactively in SolidCraft. It covers the **right half only**. The left half is a mirror export at the end. Design facts, fits and the Z stack are in `CONSTRAINTS.md`.
 
-> **Files (21 Dec 2026):** the folder was flattened: `case_right.sc`, `components/` and `scripts/` now sit at the top of `sofle-case/`, and exports go to `out/`. Only `scripts/export_both.json` and `scripts/steel_dxf.py` are kept. The one-off build scripts named below, the FreeCAD `cad/` and its `out/` (the `ref_*` files), and the stage screenshots are in `archive/`, which isn't in git.
+> **Files (21 Dec 2026):** the folder was flattened and `case_right.sc` renamed `sofle-choc-case.sc`: `sofle-choc-case.sc`, `components/` and `scripts/` now sit at the top of `sofle-case/`, and exports go to `out/`. Only `scripts/export_both.json` and `scripts/steel_dxf.py` are kept. The one-off build scripts named below, the FreeCAD `cad/` and its `out/` (the `ref_*` files), and the stage screenshots are in `archive/`, which isn't in git.
 
 ## Setup
 
@@ -17,7 +17,7 @@ This redoes the case from `cad/build_case.py` (FreeCAD) interactively in SolidCr
   - `hotswap_socket.step`: Dan models it once. It is drawn in the footprint frame: switch centre at the origin, as KiCad draws the footprint at rotation 0 seen from the top, with Z = 0 at the PCB top. It is placed 29 times from the `Choc_Hotswap_SK6812MiniE` positions and rotations in KiCad. KiCad y becomes −Y.
   - `pcb.step`: exported from KiCad with `kicad-cli` once Dan has cleaned up the board. That cleanup adds the SOT-23-6 ESD chip and the 5.1K resistors, and deletes the parts that aren't fitted. After the export, regenerate the outline and keep-outs from the board.
   - The others are switch, keycap, encoder and knob, TRRS, battery, MCU+OLED, reset and power switch. Start from `../out/ref_*.step` where they are good enough.
-- **The case is one assembly/hybrid design**, `case_right.sc`, with optional `.json` saves for git diffs. It holds the tray, plate, mini top, plunger, slider and base as bodies or components. The components above are linked in as references, which are not printed.
+- **The case is one assembly/hybrid design**, `sofle-choc-case.sc`, with optional `.json` saves for git diffs. It holds the tray, plate, mini top, plunger, slider and base as bodies or components. The components above are linked in as references, which are not printed.
 - **Frame:** KiCad x → X, KiCad y → −Y, Z = 0 at the PCB top. This is the same frame as `cad/` and `out/ref_*`.
 
 ## Stages
@@ -33,7 +33,7 @@ This redoes the case from `cad/build_case.py` (FreeCAD) interactively in SolidCr
 
 **Stage 1 (reference layer): done on 14 Dec 2026, apart from the socket and the real PCB.**
 
-- `case_right.sc` holds 33 parameters: the Z stack, walls, posts, screws and base (`FLOOR_TOP`, `TRAY_BOT` and `BASE_H` are derived).
+- `sofle-choc-case.sc` holds 33 parameters: the Z stack, walls, posts, screws and base (`FLOOR_TOP`, `TRAY_BOT` and `BASE_H` are derived).
 - Linked STEP components: PCB (placeholder from `out/ref_pcb.step`), encoder, knob, TRRS, battery, MCU_OLED, OLED, reset and power switch. All are in the board frame and placed with no transform.
 - Switch and Keycap are in the footprint frame, each placed 29 times. The placements are in `components/switch_placements.json`, and which occurrence is which SW ref is in `components/occurrence_map.json`. The switch and keycap are built by `scripts/switch.json` and `scripts/keycap.json`: run `solidcraft-cli run scripts/switch.json --out components/switch.step`.
 - Checks:
@@ -226,7 +226,7 @@ The first feet (FreeCAD rule: nearest bbox corners, kept 6.25 off the battery ba
 
 ## Stage 7: left half and exports (2026-12-15)
 Dan did a full right-hand assembly ("it all fits great").
-- **Left = X-mirror, inside the master.** `LeftHalfMirror` (`solid.mirror`, plane YZ) at the end of the timeline copies Tray, Plate, MiniTop, Plunger, Base, Steel and Slider to `*_L` bodies at −x. They are a feature of `case_right.sc`, not a separate file, so every parameter and feature change flows to the left automatically. A dry run with MT_DROP 2 / BASE_DRAFT 20° changed each left body by exactly its right twin's delta.
+- **Left = X-mirror, inside the master.** `LeftHalfMirror` (`solid.mirror`, plane YZ) at the end of the timeline copies Tray, Plate, MiniTop, Plunger, Base, Steel and Slider to `*_L` bodies at −x. They are a feature of `sofle-choc-case.sc`, not a separate file, so every parameter and feature change flows to the left automatically. A dry run with MT_DROP 2 / BASE_DRAFT 20° changed each left body by exactly its right twin's delta.
 - Why a plain mirror is right here: the left PCB is the same reversible board flipped, so every part position mirrors. The only per-switch handedness (hotswap socket shape, switch pins) touches nothing in the case: the tray's socket floor is flat and the plate's clip pockets are square. The pad keep-outs that weren't mirror-safe were removed earlier. The reference parts (PCB, switches, sockets…) are not mirrored; only the printed/CNC parts are.
 - Checks: left volumes equal the right to 1e-9 (Tray_L 37288.43, Plate_L 15959.15, MiniTop_L 5206.35, Plunger_L 70.20, Base_L 128088.73, Steel_L 24398.02 / 191.5 g, Slider_L 92.77). Interference among the left bodies 0.
 - **Exports (`out/`, made by `scripts/export_both.json`):** `<part>_<side>.stl` (fine, laid on the print face) and `.step` for tray, base, plate, minitop, plunger, slider; `steel_<side>.step` + `.dxf`. Print faces set before export (not saved with the design, so the script sets them each time): tray floor down, base underside down, plate top down, mini top top-face down, plunger on its foot, slider flat on its underside. All STLs closed (no open edges), z min 0, left/right volumes identical.
