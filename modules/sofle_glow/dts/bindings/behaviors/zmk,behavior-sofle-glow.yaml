@@ -1,0 +1,5 @@
+description: Sofle per-key RGB (sofle_glow). Takes the same commands as rgb_ug.
+
+compatible: "zmk,behavior-sofle-glow"
+
+include: two_param.yaml

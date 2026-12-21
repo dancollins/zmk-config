@@ -16,6 +16,16 @@
 #define ADJUST 3
 
 / {
+    behaviors {
+        // Per-key RGB from modules/sofle_glow; takes the RGB_* commands.
+        // Runs on both halves, so the name must be 8 characters or fewer.
+        glow: glow {
+            compatible = "zmk,behavior-sofle-glow";
+            #binding-cells = <2>;
+            display-name = "Key RGB";
+        };
+    };
+
     // Activate ADJUST layer by pressing raise and lower
 
     conditional_layers {
@@ -73,9 +83,9 @@
             display-name = "adjust";
             bindings = <
 &bt BT_CLR         &bt BT_SEL 0     &bt BT_SEL 1     &bt BT_SEL 2     &bt BT_SEL 3     &bt BT_SEL 4                               &none  &none  &none  &none  &none  &studio_unlock
-&ext_power EP_TOG  &rgb_ug RGB_HUD  &rgb_ug RGB_HUI  &rgb_ug RGB_SAD  &rgb_ug RGB_SAI  &rgb_ug RGB_EFF                            &none  &none  &none  &none  &none  &none
-&none              &rgb_ug RGB_BRD  &rgb_ug RGB_BRI  &none            &none            &none                                      &none  &none  &none  &none  &none  &none
-&none              &none            &none            &none            &none            &none            &rgb_ug RGB_TOG    &none  &none  &none  &none  &none  &none  &none
+&ext_power EP_TOG  &glow   RGB_HUD  &glow   RGB_HUI  &glow   RGB_SAD  &glow   RGB_SAI  &glow   RGB_EFF                            &none  &none  &none  &none  &none  &none
+&none              &glow   RGB_BRD  &glow   RGB_BRI  &none            &none            &none                                      &none  &none  &none  &none  &none  &none
+&none              &none            &none            &none            &none            &none            &glow   RGB_TOG    &none  &none  &none  &none  &none  &none  &none
                                     &none            &none            &none            &none            &none              &none  &none  &none  &none  &none
             >;
         };

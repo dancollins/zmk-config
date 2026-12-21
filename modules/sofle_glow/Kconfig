@@ -1,0 +1,90 @@
+menuconfig SOFLE_GLOW
+    bool "Sofle per-key RGB (replaces ZMK's RGB underglow)"
+    depends on !ZMK_RGB_UNDERGLOW
+    select LED_STRIP
+    select ZMK_LOW_PRIORITY_WORK_QUEUE
+    help
+      Drives the zmk,underglow LED chain with this module's own effects:
+      ZMK's solid, breathe, spectrum and swirl, plus "keys", which lights
+      only the LEDs listed in SOFLE_GLOW_KEYS. Bind it as &glow with the
+      RGB_* commands from <dt-bindings/zmk/rgb.h>.
+
+if SOFLE_GLOW
+
+config SPI
+    default y
+
+config SOFLE_GLOW_KEYS
+    string "LEDs lit by the keys effect"
+    default "29"
+    help
+      Chain positions, counted from 1, separated by spaces or commas.
+      The chain starts at the inner top key and ends at the outer top
+      key (ESC on the left half, 29). See README.md for the full map.
+
+config SOFLE_GLOW_EXT_POWER
+    bool "Turning RGB on and off also switches external power"
+    default y
+
+config SOFLE_GLOW_AUTO_OFF_IDLE
+    bool "Turn the LEDs off while the keyboard is idle, like the screen"
+    default y
+    help
+      Off when ZMK goes idle (CONFIG_ZMK_IDLE_TIMEOUT, the same timeout
+      that blanks the OLED), back on with the next key press. Your on/off
+      choice is kept.
+
+config SOFLE_GLOW_BRT_MIN
+    int "Minimum brightness, percent"
+    range 0 100
+    default 0
+
+config SOFLE_GLOW_BRT_MAX
+    int "Maximum brightness, percent"
+    range SOFLE_GLOW_BRT_MIN 100
+    default 100
+
+config SOFLE_GLOW_HUE_STEP
+    int "Hue step, degrees"
+    range 0 359
+    default 10
+
+config SOFLE_GLOW_SAT_STEP
+    int "Saturation step, percent"
+    range 0 100
+    default 10
+
+config SOFLE_GLOW_BRT_STEP
+    int "Brightness step, percent"
+    range 0 100
+    default 10
+
+config SOFLE_GLOW_HUE_START
+    int "Starting hue, degrees"
+    range 0 359
+    default 0
+
+config SOFLE_GLOW_SAT_START
+    int "Starting saturation, percent"
+    range 0 100
+    default 100
+
+config SOFLE_GLOW_BRT_START
+    int "Starting brightness, percent"
+    range SOFLE_GLOW_BRT_MIN SOFLE_GLOW_BRT_MAX
+    default SOFLE_GLOW_BRT_MAX
+
+config SOFLE_GLOW_SPD_START
+    int "Starting animation speed"
+    range 1 5
+    default 3
+
+config SOFLE_GLOW_EFF_START
+    int "Starting effect: 0 solid, 1 breathe, 2 spectrum, 3 swirl, 4 keys"
+    range 0 4
+    default 4
+
+config SOFLE_GLOW_ON_START
+    bool "LEDs on at first boot"
+
+endif # SOFLE_GLOW
