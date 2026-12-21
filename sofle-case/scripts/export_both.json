@@ -1,0 +1,424 @@
+{
+ "commands": [
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Tray",
+    "point": [
+     218.90574276,
+     -96.73712895,
+     -5.6
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Base",
+    "point": [
+     180,
+     -90,
+     -18.64654
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Plate",
+    "point": [
+     193.88833022,
+     -120.97650998,
+     2.8
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "MiniTop",
+    "point": [
+     102.21990314,
+     -39.02458381,
+     11.3
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Plunger",
+    "point": [
+     89.84700359,
+     -76.84700359,
+     4.6
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Slider",
+    "point": [
+     99.81753684,
+     -33.14645868,
+     -4.8
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/tray_right.stl",
+    "bodies": [
+     "Tray"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/tray_right.step",
+    "bodies": [
+     "Tray"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/base_right.stl",
+    "bodies": [
+     "Base"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/base_right.step",
+    "bodies": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plate_right.stl",
+    "bodies": [
+     "Plate"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plate_right.step",
+    "bodies": [
+     "Plate"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/minitop_right.stl",
+    "bodies": [
+     "MiniTop"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/minitop_right.step",
+    "bodies": [
+     "MiniTop"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plunger_right.stl",
+    "bodies": [
+     "Plunger"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plunger_right.step",
+    "bodies": [
+     "Plunger"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/slider_right.stl",
+    "bodies": [
+     "Slider"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/slider_right.step",
+    "bodies": [
+     "Slider"
+    ]
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/steel_right.step",
+    "bodies": [
+     "Steel"
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Tray_L",
+    "point": [
+     -218.90574276,
+     -96.73712895,
+     -5.6
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Base_L",
+    "point": [
+     -180,
+     -90,
+     -18.64654
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Plate_L",
+    "point": [
+     -193.88833022,
+     -120.97650998,
+     2.8
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "MiniTop_L",
+    "point": [
+     -102.21990314,
+     -39.02458381,
+     11.3
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Plunger_L",
+    "point": [
+     -89.84700359,
+     -76.84700359,
+     4.6
+    ]
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Slider_L",
+    "point": [
+     -99.81753684,
+     -33.14645868,
+     -4.8
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/tray_left.stl",
+    "bodies": [
+     "Tray_L"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/tray_left.step",
+    "bodies": [
+     "Tray_L"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/base_left.stl",
+    "bodies": [
+     "Base_L"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/base_left.step",
+    "bodies": [
+     "Base_L"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plate_left.stl",
+    "bodies": [
+     "Plate_L"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plate_left.step",
+    "bodies": [
+     "Plate_L"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/minitop_left.stl",
+    "bodies": [
+     "MiniTop_L"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/minitop_left.step",
+    "bodies": [
+     "MiniTop_L"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plunger_left.stl",
+    "bodies": [
+     "Plunger_L"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/plunger_left.step",
+    "bodies": [
+     "Plunger_L"
+    ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/slider_left.stl",
+    "bodies": [
+     "Slider_L"
+    ],
+    "quality": "fine",
+    "lay_on_print_faces": true
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/slider_left.step",
+    "bodies": [
+     "Slider_L"
+    ]
+   }
+  },
+  {
+   "command": "file.export_step",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/steel_left.step",
+    "bodies": [
+     "Steel_L"
+    ]
+   }
+  },
+  {
+   "command": "file.export_face_dxf",
+   "params": {
+    "body": "Steel_L",
+    "point": [
+     -180,
+     -90,
+     -18.64654
+    ],
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/steel_left_raw.dxf"
+   }
+  },
+  {
+   "command": "file.export_face_dxf",
+   "params": {
+    "body": "Steel",
+    "point": [
+     180,
+     -90,
+     -18.64654
+    ],
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/out/steel_right_raw.dxf"
+   }
+  },
+  {
+   "command": "save",
+   "params": {
+    "path": "/home/dan/projects/west-zmk/zmk-config/sofle-case/case_right.sc"
+   }
+  }
+ ]
+}

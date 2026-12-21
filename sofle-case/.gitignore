@@ -1,0 +1,11 @@
+# Local only: superseded FreeCAD build, scratch screenshots, old exports
+archive/
+# Local only: KiCad project and reference models
+kicad/
+reference/
+reference art/
+# SolidCraft / tool cruft
+.~*.lock
+*.bak
+*_raw.dxf
+__pycache__/

@@ -1,0 +1,176 @@
+[
+ {
+  "ref": "SW1",
+  "switch_occurrence": 29,
+  "keycap_occurrence": 32,
+  "socket_occurrence": 139
+ },
+ {
+  "ref": "SW2",
+  "switch_occurrence": 34,
+  "keycap_occurrence": 62,
+  "socket_occurrence": 141
+ },
+ {
+  "ref": "SW3",
+  "switch_occurrence": 35,
+  "keycap_occurrence": 63,
+  "socket_occurrence": 142
+ },
+ {
+  "ref": "SW4",
+  "switch_occurrence": 36,
+  "keycap_occurrence": 64,
+  "socket_occurrence": 143
+ },
+ {
+  "ref": "SW5",
+  "switch_occurrence": 37,
+  "keycap_occurrence": 65,
+  "socket_occurrence": 144
+ },
+ {
+  "ref": "SW6",
+  "switch_occurrence": 38,
+  "keycap_occurrence": 66,
+  "socket_occurrence": 145
+ },
+ {
+  "ref": "SW7",
+  "switch_occurrence": 39,
+  "keycap_occurrence": 67,
+  "socket_occurrence": 146
+ },
+ {
+  "ref": "SW8",
+  "switch_occurrence": 40,
+  "keycap_occurrence": 68,
+  "socket_occurrence": 147
+ },
+ {
+  "ref": "SW9",
+  "switch_occurrence": 41,
+  "keycap_occurrence": 69,
+  "socket_occurrence": 148
+ },
+ {
+  "ref": "SW10",
+  "switch_occurrence": 42,
+  "keycap_occurrence": 70,
+  "socket_occurrence": 149
+ },
+ {
+  "ref": "SW11",
+  "switch_occurrence": 43,
+  "keycap_occurrence": 71,
+  "socket_occurrence": 150
+ },
+ {
+  "ref": "SW12",
+  "switch_occurrence": 44,
+  "keycap_occurrence": 72,
+  "socket_occurrence": 151
+ },
+ {
+  "ref": "SW13",
+  "switch_occurrence": 45,
+  "keycap_occurrence": 73,
+  "socket_occurrence": 152
+ },
+ {
+  "ref": "SW14",
+  "switch_occurrence": 46,
+  "keycap_occurrence": 74,
+  "socket_occurrence": 153
+ },
+ {
+  "ref": "SW15",
+  "switch_occurrence": 47,
+  "keycap_occurrence": 75,
+  "socket_occurrence": 154
+ },
+ {
+  "ref": "SW16",
+  "switch_occurrence": 48,
+  "keycap_occurrence": 76,
+  "socket_occurrence": 155
+ },
+ {
+  "ref": "SW17",
+  "switch_occurrence": 49,
+  "keycap_occurrence": 77,
+  "socket_occurrence": 156
+ },
+ {
+  "ref": "SW18",
+  "switch_occurrence": 50,
+  "keycap_occurrence": 78,
+  "socket_occurrence": 157
+ },
+ {
+  "ref": "SW19",
+  "switch_occurrence": 51,
+  "keycap_occurrence": 79,
+  "socket_occurrence": 158
+ },
+ {
+  "ref": "SW20",
+  "switch_occurrence": 52,
+  "keycap_occurrence": 80,
+  "socket_occurrence": 159
+ },
+ {
+  "ref": "SW21",
+  "switch_occurrence": 53,
+  "keycap_occurrence": 81,
+  "socket_occurrence": 160
+ },
+ {
+  "ref": "SW22",
+  "switch_occurrence": 54,
+  "keycap_occurrence": 82,
+  "socket_occurrence": 161
+ },
+ {
+  "ref": "SW23",
+  "switch_occurrence": 55,
+  "keycap_occurrence": 83,
+  "socket_occurrence": 162
+ },
+ {
+  "ref": "SW24",
+  "switch_occurrence": 56,
+  "keycap_occurrence": 84,
+  "socket_occurrence": 163
+ },
+ {
+  "ref": "SW26",
+  "switch_occurrence": 57,
+  "keycap_occurrence": 85,
+  "socket_occurrence": 164
+ },
+ {
+  "ref": "SW27",
+  "switch_occurrence": 58,
+  "keycap_occurrence": 86,
+  "socket_occurrence": 165
+ },
+ {
+  "ref": "SW28",
+  "switch_occurrence": 59,
+  "keycap_occurrence": 87,
+  "socket_occurrence": 166
+ },
+ {
+  "ref": "SW29",
+  "switch_occurrence": 60,
+  "keycap_occurrence": 88,
+  "socket_occurrence": 167
+ },
+ {
+  "ref": "SW30",
+  "switch_occurrence": 61,
+  "keycap_occurrence": 89,
+  "socket_occurrence": 168
+ }
+]
