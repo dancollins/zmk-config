@@ -1,0 +1,4 @@
+name: sofle_portrait_oled
+build:
+  cmake: .
+  kconfig: Kconfig

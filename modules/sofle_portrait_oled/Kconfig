@@ -1,0 +1,40 @@
+# Portrait status screen for the Sofle's 128x32 SSD1306 OLED.
+
+config SOFLE_PORTRAIT_OLED
+    bool "Portrait status screen for the Sofle 128x32 OLED"
+    default y
+    depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    select LV_USE_CANVAS
+    select LV_USE_IMAGE
+    select LV_FONT_MONTSERRAT_12
+    select LV_FONT_UNSCII_8
+    help
+      Draws the status screen on a 32 px wide x 128 px tall portrait canvas,
+      then rotates it onto the landscape 128x32 panel.
+
+if SOFLE_PORTRAIT_OLED
+
+choice SOFLE_PORTRAIT_OLED_ROTATION
+    prompt "Rotation from the portrait drawing to the panel"
+    default SOFLE_PORTRAIT_OLED_ROTATION_270
+    help
+      If the screen reads upside down, pick the other one. The two halves can
+      differ: set it in sofle_left.conf / sofle_right.conf.
+
+config SOFLE_PORTRAIT_OLED_ROTATION_90
+    bool "90 degrees"
+
+config SOFLE_PORTRAIT_OLED_ROTATION_270
+    bool "270 degrees"
+
+endchoice
+
+config SOFLE_PORTRAIT_OLED_INVERTED
+    bool "Invert: lit background, dark text"
+
+config SOFLE_PORTRAIT_OLED_CAPS_LOCK
+    bool "Show a CAPS marker when Caps Lock is on (needs ZMK_HID_INDICATORS)"
+    default y
+    depends on ZMK_HID_INDICATORS
+
+endif # SOFLE_PORTRAIT_OLED
