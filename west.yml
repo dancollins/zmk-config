@@ -1,0 +1,26 @@
+manifest:
+  version: "1.0"
+
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+
+  group-filter: [-babblesim, -optional, -testing]
+
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: 603bc3c75759ae59ead26d7e772f91157833a2e8
+      import:
+        file: app/west.yml
+        name-allowlist:
+          - zephyr
+          - hal_nordic
+          - cmsis
+          - cmsis_6
+          - lvgl
+          - zmk-studio-messages
+          - mbedtls
+
+  self:
+    path: zmk-config
