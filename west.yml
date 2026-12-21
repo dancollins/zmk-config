@@ -5,7 +5,7 @@ manifest:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
 
-  group-filter: [-babblesim, -optional, -testing]
+  group-filter: [-babblesim, -testing]
 
   projects:
     - name: zmk
@@ -20,6 +20,7 @@ manifest:
           - cmsis_6
           - lvgl
           - zmk-studio-messages
+          - nanopb
           - mbedtls
 
   self:
