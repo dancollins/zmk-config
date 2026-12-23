@@ -16,10 +16,17 @@ both halves and keeps its state across reboots.
 | 1 | breathe  | every LED fading in and out |
 | 2 | spectrum | every LED cycling through hues |
 | 3 | swirl    | a rainbow moving along the chain |
-| 4 | keys     | only the LEDs in `CONFIG_SOFLE_GLOW_KEYS`, in the current colour |
+| 4 | keys     | per-key colours: rainbow keys, accent keys, the rest dark (or a base colour) |
+
+In "keys", the brightness and speed commands work as usual; the colours come
+from the options below, so hue and saturation commands only change the other
+effects. Put a key list in `sofle_left.conf` or `sofle_right.conf` to make the
+halves differ (this config makes ESC a rainbow on the left only).
 
 The LEDs go dark when ZMK goes idle (the same timeout that blanks the OLED)
 and come back with the next key press (`CONFIG_SOFLE_GLOW_AUTO_OFF_IDLE`).
+Idle only sends black: the OLED and the LEDs share the controller's switched
+VCC pin, so the module never cuts that rail for idle.
 
 To add an effect, write a function in `src/glow.c` that fills `pixels[]`,
 add it to `effects[]`, and widen `SOFLE_GLOW_EFF_START`'s range in `Kconfig`.
@@ -56,11 +63,16 @@ from the outer thumb (T0) to the angled inner thumb (T4).
 
 | Option | Default | |
 |---|---|---|
-| `CONFIG_SOFLE_GLOW_KEYS` | `"29"` | positions lit by "keys", e.g. `"29 26"` |
+| `CONFIG_SOFLE_GLOW_RAINBOW_KEYS` | `""` | "keys": positions cycling through the rainbow, e.g. `"29 26"` |
+| `CONFIG_SOFLE_GLOW_ACCENT_KEYS` | `""` | "keys": positions in the accent colour |
+| `CONFIG_SOFLE_GLOW_ACCENT_HUE`, `_ACCENT_SAT` | `280`, `100` | "keys": accent colour (purple) |
+| `CONFIG_SOFLE_GLOW_BASE_LIT` | `n` | "keys": light every other key too (all 29 lit can draw nearly 1 A) |
+| `CONFIG_SOFLE_GLOW_BASE_HUE`, `_BASE_SAT` | `0`, `0` | "keys": colour of every other key, if lit (white) |
 | `CONFIG_SOFLE_GLOW_EFF_START` | `4` | effect at first boot |
 | `CONFIG_SOFLE_GLOW_ON_START` | `n` | LEDs on at first boot |
 | `CONFIG_SOFLE_GLOW_AUTO_OFF_IDLE` | `y` | dark while idle |
-| `CONFIG_SOFLE_GLOW_EXT_POWER` | `y` | on/off also switches external power |
+| `CONFIG_SOFLE_GLOW_EXT_POWER` | `n` | on/off also switches external power (blanks the OLED, which shares VCC) |
+| `CONFIG_SOFLE_GLOW_VCC_ON_AT_BOOT` | `y` | switch external power on at every boot, so the OLED has VCC |
 | `CONFIG_SOFLE_GLOW_BRT_MIN` / `_MAX` | `0` / `100` | brightness limits, percent |
 | `CONFIG_SOFLE_GLOW_HUE_STEP`, `_SAT_STEP`, `_BRT_STEP` | `10` | step per key press |
 | `CONFIG_SOFLE_GLOW_HUE_START`, `_SAT_START`, `_BRT_START`, `_SPD_START` | `0`, `100`, max, `3` | first-boot colour and speed |

@@ -3,7 +3,10 @@
  *
  * Effects 0-3 are ZMK's solid, breathe, spectrum and swirl, adapted from
  * app/src/rgb_underglow.c (MIT, Copyright (c) 2020 The ZMK Contributors).
- * Effect 4, "keys", lights only the chain positions in CONFIG_SOFLE_GLOW_KEYS.
+ * Effect 4, "keys", gives each LED a role: rainbow (SOFLE_GLOW_RAINBOW_KEYS),
+ * accent (SOFLE_GLOW_ACCENT_KEYS) or base (every other key, dark unless
+ * SOFLE_GLOW_BASE_LIT). Brightness and
+ * speed come from the usual commands; hue and saturation come from Kconfig.
  * To add an effect: write a function that fills pixels[], add it to
  * effects[] and raise SOFLE_GLOW_EFF_START's range in Kconfig.
  */
@@ -54,11 +57,12 @@ static const struct device *const strip = DEVICE_DT_GET(STRIP_CHOSEN);
 static struct led_rgb pixels[NUM_PIXELS];
 static struct led_rgb shown[NUM_PIXELS];
 static bool shown_valid;
-static bool key_lit[NUM_PIXELS];
+enum key_role { ROLE_BASE, ROLE_ACCENT, ROLE_RAINBOW };
+static uint8_t key_role[NUM_PIXELS];
 static struct glow_state state;
 static bool idle;
 
-#if IS_ENABLED(CONFIG_SOFLE_GLOW_EXT_POWER)
+#if IS_ENABLED(CONFIG_SOFLE_GLOW_EXT_POWER) || IS_ENABLED(CONFIG_SOFLE_GLOW_VCC_ON_AT_BOOT)
 static const struct device *const ext_power = DEVICE_DT_GET(DT_INST(0, zmk_ext_power_generic));
 #endif
 
@@ -138,12 +142,27 @@ static void effect_swirl(void) {
     state.step = (state.step + state.speed * 2) % HUE_MAX;
 }
 
-/* Only the LEDs listed in CONFIG_SOFLE_GLOW_KEYS, in the current colour. */
+/* Rainbow, accent or base colour per LED, at the current brightness. */
 static void effect_keys(void) {
-    struct led_rgb c = hsb_to_rgb(scale_min_max(state.color));
+    uint8_t b = state.color.b;
+#if IS_ENABLED(CONFIG_SOFLE_GLOW_BASE_LIT)
+    struct led_rgb base = hsb_to_rgb(scale_min_max(
+        (struct glow_hsb){CONFIG_SOFLE_GLOW_BASE_HUE, CONFIG_SOFLE_GLOW_BASE_SAT, b}));
+#else
+    struct led_rgb base = {0};
+#endif
+    struct led_rgb accent = hsb_to_rgb(scale_min_max(
+        (struct glow_hsb){CONFIG_SOFLE_GLOW_ACCENT_HUE, CONFIG_SOFLE_GLOW_ACCENT_SAT, b}));
+    struct led_rgb rainbow = hsb_to_rgb(scale_min_max((struct glow_hsb){state.step % HUE_MAX, 100, b}));
+
     for (int i = 0; i < NUM_PIXELS; i++) {
-        pixels[i] = key_lit[i] ? c : (struct led_rgb){0};
+        switch (key_role[i]) {
+        case ROLE_RAINBOW: pixels[i] = rainbow; break;
+        case ROLE_ACCENT: pixels[i] = accent; break;
+        default: pixels[i] = base; break;
+        }
     }
+    state.step = (state.step + state.speed) % HUE_MAX;
 }
 
 static void (*const effects[])(void) = {
@@ -204,17 +223,20 @@ static void set_ext_power(bool enable) {
 #endif
 }
 
-/* Light up or go dark to match state.on and idle. Does not save anything. */
+/* Light up or go dark to match state.on and idle. Does not save anything.
+ * Idle only sends black: the OLED shares VCC, so idle never cuts it. */
 static void apply(void) {
     if (state.on && !idle) {
         set_ext_power(true);
-        /* Fresh power means the LEDs forgot what they showed. */
+        /* The LEDs may have lost power, so resend even an unchanged frame. */
         shown_valid = false;
         k_timer_start(&tick_timer, K_NO_WAIT, K_MSEC(TICK_MS));
     } else {
         k_timer_stop(&tick_timer);
         k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &dark_work);
-        set_ext_power(false);
+        if (!state.on) {
+            set_ext_power(false);
+        }
     }
 }
 
@@ -243,7 +265,18 @@ static int glow_settings_set(const char *name, size_t len, settings_read_cb read
     return 0;
 }
 
-SETTINGS_STATIC_HANDLER_DEFINE(sofle_glow, "rgb/glow", NULL, glow_settings_set, NULL, NULL);
+/* Runs after every saved setting, &ext_power's included, has loaded. */
+static int glow_settings_commit(void) {
+#if IS_ENABLED(CONFIG_SOFLE_GLOW_VCC_ON_AT_BOOT)
+    if (device_is_ready(ext_power)) {
+        ext_power_enable(ext_power);
+    }
+#endif
+    return 0;
+}
+
+SETTINGS_STATIC_HANDLER_DEFINE(sofle_glow, "rgb/glow", NULL, glow_settings_set,
+                               glow_settings_commit, NULL);
 
 static void save_work_cb(struct k_work *work) {
     settings_save_one("rgb/glow/state", &state, sizeof(state));
@@ -262,8 +295,8 @@ static int save_state(void) {
 
 /* ---- init ---- */
 
-static void parse_keys(void) {
-    const char *p = CONFIG_SOFLE_GLOW_KEYS;
+static void parse_keys(const char *list, uint8_t role) {
+    const char *p = list;
     while (*p) {
         if (!isdigit((unsigned char)*p)) {
             p++;
@@ -272,9 +305,9 @@ static void parse_keys(void) {
         char *end;
         long n = strtol(p, &end, 10);
         if (n >= 1 && n <= NUM_PIXELS) {
-            key_lit[n - 1] = true;
+            key_role[n - 1] = role;
         } else {
-            LOG_WRN("SOFLE_GLOW_KEYS: %ld is not 1-%d", n, NUM_PIXELS);
+            LOG_WRN("sofle_glow: LED %ld is not 1-%d", n, NUM_PIXELS);
         }
         p = end;
     }
@@ -286,7 +319,8 @@ static int glow_init(void) {
         return -ENODEV;
     }
 
-    parse_keys();
+    parse_keys(CONFIG_SOFLE_GLOW_ACCENT_KEYS, ROLE_ACCENT);
+    parse_keys(CONFIG_SOFLE_GLOW_RAINBOW_KEYS, ROLE_RAINBOW);
 
     state = (struct glow_state){
         .color = {.h = CONFIG_SOFLE_GLOW_HUE_START,

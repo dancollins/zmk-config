@@ -5,8 +5,9 @@ menuconfig SOFLE_GLOW
     select ZMK_LOW_PRIORITY_WORK_QUEUE
     help
       Drives the zmk,underglow LED chain with this module's own effects:
-      ZMK's solid, breathe, spectrum and swirl, plus "keys", which lights
-      only the LEDs listed in SOFLE_GLOW_KEYS. Bind it as &glow with the
+      ZMK's solid, breathe, spectrum and swirl, plus "keys", which gives
+      chosen LEDs a rainbow or an accent colour and every other LED a base
+      colour. Bind it as &glow with the
       RGB_* commands from <dt-bindings/zmk/rgb.h>.
 
 if SOFLE_GLOW
@@ -14,25 +15,71 @@ if SOFLE_GLOW
 config SPI
     default y
 
-config SOFLE_GLOW_KEYS
-    string "LEDs lit by the keys effect"
-    default "29"
+config SOFLE_GLOW_RAINBOW_KEYS
+    string "Keys effect: LEDs that cycle through the rainbow"
+    default ""
     help
       Chain positions, counted from 1, separated by spaces or commas.
       The chain starts at the inner top key and ends at the outer top
       key (ESC on the left half, 29). See README.md for the full map.
+      Set per half in sofle_left.conf / sofle_right.conf if the halves
+      should differ.
+
+config SOFLE_GLOW_ACCENT_KEYS
+    string "Keys effect: LEDs in the accent colour"
+    default ""
+
+config SOFLE_GLOW_ACCENT_HUE
+    int "Keys effect: accent hue, degrees"
+    range 0 359
+    default 280
+
+config SOFLE_GLOW_ACCENT_SAT
+    int "Keys effect: accent saturation, percent"
+    range 0 100
+    default 100
+
+config SOFLE_GLOW_BASE_LIT
+    bool "Keys effect: light every other key too"
+    help
+      Off by default: lighting all 29 keys at full brightness can draw
+      close to an amp and brown out the controller.
+
+config SOFLE_GLOW_BASE_HUE
+    int "Keys effect: hue of every other key, degrees"
+    depends on SOFLE_GLOW_BASE_LIT
+    range 0 359
+    default 0
+
+config SOFLE_GLOW_BASE_SAT
+    int "Keys effect: saturation of every other key (0 is white)"
+    depends on SOFLE_GLOW_BASE_LIT
+    range 0 100
+    default 0
 
 config SOFLE_GLOW_EXT_POWER
     bool "Turning RGB on and off also switches external power"
+    help
+      Off by default: on the Sofle the OLED shares the switched VCC rail
+      with the LEDs, so cutting it blanks the screen until the next reboot.
+      With this off, "off" just sends black to the LEDs.
+
+config SOFLE_GLOW_VCC_ON_AT_BOOT
+    bool "Switch external power on at every boot"
     default y
+    help
+      The OLED needs VCC. ZMK saves &ext_power's on/off state, so an
+      earlier "off" (from &ext_power EP_TOG or an older build of this
+      module) would keep the screen dark after every reboot. This turns
+      it back on once settings have loaded.
 
 config SOFLE_GLOW_AUTO_OFF_IDLE
     bool "Turn the LEDs off while the keyboard is idle, like the screen"
     default y
     help
-      Off when ZMK goes idle (CONFIG_ZMK_IDLE_TIMEOUT, the same timeout
-      that blanks the OLED), back on with the next key press. Your on/off
-      choice is kept.
+      Dark when ZMK goes idle (CONFIG_ZMK_IDLE_TIMEOUT, the same timeout
+      that blanks the OLED), back with the next key press. Your on/off
+      choice is kept. External power is never switched for idle.
 
 config SOFLE_GLOW_BRT_MIN
     int "Minimum brightness, percent"
