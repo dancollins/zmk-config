@@ -7,6 +7,8 @@
  * accent (SOFLE_GLOW_ACCENT_KEYS) or base (every other key, dark unless
  * SOFLE_GLOW_BASE_LIT). Brightness and
  * speed come from the usual commands; hue and saturation come from Kconfig.
+ * On top of any effect, SOFLE_GLOW_LAYER_KEYS light up while one chosen layer
+ * is active (sent to both halves by src/behavior_glow.c).
  * To add an effect: write a function that fills pixels[], add it to
  * effects[] and raise SOFLE_GLOW_EFF_START's range in Kconfig.
  */
@@ -61,6 +63,8 @@ enum key_role { ROLE_BASE, ROLE_ACCENT, ROLE_RAINBOW };
 static uint8_t key_role[NUM_PIXELS];
 static struct glow_state state;
 static bool idle;
+static uint8_t layer_key[NUM_PIXELS];
+static bool layer_active;
 
 #if IS_ENABLED(CONFIG_SOFLE_GLOW_EXT_POWER) || IS_ENABLED(CONFIG_SOFLE_GLOW_VCC_ON_AT_BOOT)
 static const struct device *const ext_power = DEVICE_DT_GET(DT_INST(0, zmk_ext_power_generic));
@@ -172,6 +176,20 @@ static void (*const effects[])(void) = {
 
 BUILD_ASSERT(CONFIG_SOFLE_GLOW_EFF_START < ARRAY_SIZE(effects), "SOFLE_GLOW_EFF_START out of range");
 
+/* While the chosen layer is active, its keys override the effect. */
+static void overlay_layer_keys(void) {
+    if (!layer_active) {
+        return;
+    }
+    struct led_rgb c = hsb_to_rgb(scale_min_max((struct glow_hsb){
+        CONFIG_SOFLE_GLOW_LAYER_HUE, CONFIG_SOFLE_GLOW_LAYER_SAT, state.color.b}));
+    for (int i = 0; i < NUM_PIXELS; i++) {
+        if (layer_key[i]) {
+            pixels[i] = c;
+        }
+    }
+}
+
 /* ---- driving the strip ---- */
 
 /* Send pixels[] only when it differs from what the LEDs already show, so
@@ -192,6 +210,7 @@ static void show(void) {
 
 static void tick_work_cb(struct k_work *work) {
     effects[state.effect]();
+    overlay_layer_keys();
     show();
 }
 K_WORK_DEFINE(tick_work, tick_work_cb);
@@ -295,7 +314,8 @@ static int save_state(void) {
 
 /* ---- init ---- */
 
-static void parse_keys(const char *list, uint8_t role) {
+/* Set out[n - 1] to value for each chain position n in the list. */
+static void parse_keys(const char *list, uint8_t *out, uint8_t value) {
     const char *p = list;
     while (*p) {
         if (!isdigit((unsigned char)*p)) {
@@ -305,7 +325,7 @@ static void parse_keys(const char *list, uint8_t role) {
         char *end;
         long n = strtol(p, &end, 10);
         if (n >= 1 && n <= NUM_PIXELS) {
-            key_role[n - 1] = role;
+            out[n - 1] = value;
         } else {
             LOG_WRN("sofle_glow: LED %ld is not 1-%d", n, NUM_PIXELS);
         }
@@ -319,8 +339,9 @@ static int glow_init(void) {
         return -ENODEV;
     }
 
-    parse_keys(CONFIG_SOFLE_GLOW_ACCENT_KEYS, ROLE_ACCENT);
-    parse_keys(CONFIG_SOFLE_GLOW_RAINBOW_KEYS, ROLE_RAINBOW);
+    parse_keys(CONFIG_SOFLE_GLOW_ACCENT_KEYS, key_role, ROLE_ACCENT);
+    parse_keys(CONFIG_SOFLE_GLOW_RAINBOW_KEYS, key_role, ROLE_RAINBOW);
+    parse_keys(CONFIG_SOFLE_GLOW_LAYER_KEYS, layer_key, 1);
 
     state = (struct glow_state){
         .color = {.h = CONFIG_SOFLE_GLOW_HUE_START,
@@ -408,6 +429,12 @@ int glow_change_brt(int direction) { return glow_set_hsb(glow_calc_brt(direction
 int glow_change_spd(int direction) {
     state.speed = CLAMP(state.speed + direction, 1, 5);
     return save_state();
+}
+
+/* The next tick, at most TICK_MS away, shows it. Not saved. */
+int glow_set_layer_active(bool active) {
+    layer_active = active;
+    return 0;
 }
 
 /* ---- idle, like the screen ---- */

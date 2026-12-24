@@ -57,6 +57,32 @@ config SOFLE_GLOW_BASE_SAT
     range 0 100
     default 0
 
+config SOFLE_GLOW_LAYER
+    int "Layer that lights SOFLE_GLOW_LAYER_KEYS"
+    range 0 31
+    default 2
+    help
+      Layer number from the keymap (2 is raise). The keys light only while
+      it is the top layer, so not on adjust. Read on the left half, which
+      tells the right one.
+
+config SOFLE_GLOW_LAYER_KEYS
+    string "LEDs lit while SOFLE_GLOW_LAYER is active"
+    default ""
+    help
+      Same format as SOFLE_GLOW_RAINBOW_KEYS. Drawn over whichever effect
+      is running. Set per half in sofle_left.conf / sofle_right.conf.
+
+config SOFLE_GLOW_LAYER_HUE
+    int "Hue of the layer keys, degrees"
+    range 0 359
+    default 10
+
+config SOFLE_GLOW_LAYER_SAT
+    int "Saturation of the layer keys, percent"
+    range 0 100
+    default 90
+
 config SOFLE_GLOW_EXT_POWER
     bool "Turning RGB on and off also switches external power"
     help

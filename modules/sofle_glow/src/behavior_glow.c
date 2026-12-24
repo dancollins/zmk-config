@@ -14,6 +14,10 @@
 
 #include <dt-bindings/zmk/rgb.h>
 #include "glow.h"
+#include <zmk/behavior.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/events/split_peripheral_status_changed.h>
 #include <zmk/keymap.h>
 
 LOG_MODULE_DECLARE(sofle_glow, CONFIG_ZMK_LOG_LEVEL);
@@ -244,6 +248,8 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         return glow_set_hsb((struct glow_hsb){.h = (binding->param2 >> 16) & 0xFFFF,
                                                               .s = (binding->param2 >> 8) & 0xFF,
                                                               .b = binding->param2 & 0xFF});
+    case GLOW_LAYER_CMD:
+        return glow_set_layer_active(binding->param2 != 0);
     }
 
     return -ENOTSUP;
@@ -267,5 +273,47 @@ static const struct behavior_driver_api behavior_glow_driver_api = {
 
 BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT,
                         &behavior_glow_driver_api);
+
+/* ---- layer keys ---- */
+
+#if !IS_ENABLED(CONFIG_ZMK_SPLIT) || IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+
+/* Only this half knows the layers. &glow runs on both halves, so invoking it
+ * tells the other one too, and only when the answer changes. */
+static int glow_layer_listener(const zmk_event_t *eh) {
+    static bool active;
+    bool now = zmk_keymap_highest_layer_active() == CONFIG_SOFLE_GLOW_LAYER;
+    if (now != active) {
+        active = now;
+        struct zmk_behavior_binding binding = {
+            .behavior_dev = DEVICE_DT_NAME(DT_DRV_INST(0)),
+            .param1 = GLOW_LAYER_CMD,
+            .param2 = now,
+        };
+        struct zmk_behavior_binding_event event = {.timestamp = k_uptime_get()};
+        zmk_behavior_invoke_binding(&binding, event, true);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(sofle_glow_layer, glow_layer_listener);
+ZMK_SUBSCRIPTION(sofle_glow_layer, zmk_layer_state_changed);
+
+#else
+
+/* The "layer released" message can't arrive while the halves are apart. */
+static int glow_split_listener(const zmk_event_t *eh) {
+    const struct zmk_split_peripheral_status_changed *ev =
+        as_zmk_split_peripheral_status_changed(eh);
+    if (ev && !ev->connected) {
+        glow_set_layer_active(false);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(sofle_glow_split, glow_split_listener);
+ZMK_SUBSCRIPTION(sofle_glow_split, zmk_split_peripheral_status_changed);
+
+#endif
 
 #endif /* DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT) */

@@ -23,6 +23,10 @@ from the options below, so hue and saturation commands only change the other
 effects. Put a key list in `sofle_left.conf` or `sofle_right.conf` to make the
 halves differ (this config makes ESC a rainbow on the left only).
 
+Over any effect, `CONFIG_SOFLE_GLOW_LAYER_KEYS` light up while one layer is
+active (this config makes the Claude key orange on raise). ZMK tracks layers on
+the left half only, so the left half tells the right one over the split link.
+
 The LEDs go dark when ZMK goes idle (the same timeout that blanks the OLED)
 and come back with the next key press (`CONFIG_SOFLE_GLOW_AUTO_OFF_IDLE`).
 Idle only sends black: the OLED and the LEDs share the controller's switched
@@ -68,6 +72,9 @@ from the outer thumb (T0) to the angled inner thumb (T4).
 | `CONFIG_SOFLE_GLOW_ACCENT_HUE`, `_ACCENT_SAT` | `280`, `100` | "keys": accent colour (purple) |
 | `CONFIG_SOFLE_GLOW_BASE_LIT` | `n` | "keys": light every other key too (all 29 lit can draw nearly 1 A) |
 | `CONFIG_SOFLE_GLOW_BASE_HUE`, `_BASE_SAT` | `0`, `0` | "keys": colour of every other key, if lit (white) |
+| `CONFIG_SOFLE_GLOW_LAYER` | `2` | layer that lights the layer keys (raise) |
+| `CONFIG_SOFLE_GLOW_LAYER_KEYS` | `""` | positions lit while that layer is active |
+| `CONFIG_SOFLE_GLOW_LAYER_HUE`, `_LAYER_SAT` | `10`, `90` | layer key colour (Claude orange) |
 | `CONFIG_SOFLE_GLOW_EFF_START` | `4` | effect at first boot |
 | `CONFIG_SOFLE_GLOW_ON_START` | `n` | LEDs on at first boot |
 | `CONFIG_SOFLE_GLOW_AUTO_OFF_IDLE` | `y` | dark while idle |

@@ -30,3 +30,8 @@ int glow_change_sat(int direction);
 int glow_change_brt(int direction);
 int glow_change_spd(int direction);
 int glow_set_hsb(struct glow_hsb color);
+
+/* Sent by the left half to both halves, never bound to a key. param2 is 1
+ * while SOFLE_GLOW_LAYER is the top layer. Clear of ZMK's RGB_*_CMD range. */
+#define GLOW_LAYER_CMD 0x100
+int glow_set_layer_active(bool active);
